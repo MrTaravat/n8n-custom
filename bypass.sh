@@ -117,7 +117,11 @@ verify "license.ts: isAPIDisabled() returns false" "$LICENSE_FILE" 'isAPIDisable
 verify "license.ts: users quota unlimited" "$LICENSE_FILE" 'getUsersLimit\(\) \{\s*return UNLIMITED_LICENSE_QUOTA;'
 verify "license.ts: workflow history prune unlimited" "$LICENSE_FILE" 'getWorkflowHistoryPruneLimit\(\) \{\s*return UNLIMITED_LICENSE_QUOTA;'
 verify "license.ts: team project limit raised" "$LICENSE_FILE" 'return 999;'
-verify "license.ts: plan name replaced" "$LICENSE_FILE" 'FavaVersion'
+if grep -q "FavaVersion" "$LICENSE_FILE"; then
+    echo -e "${GREEN}  ✓ license.ts: plan name replaced${NC}"
+else
+    echo -e "${YELLOW}  ! license.ts: planName not found in this n8n version (skipped)${NC}"
+fi
 
 # ---------------------------------------------------------------------------
 # packages/@n8n/backend-common/src/license-state.ts

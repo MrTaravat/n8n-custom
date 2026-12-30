@@ -170,6 +170,32 @@ else
     echo -e "${RED}  ✗ NonProductionLicenseBanner not found at either known path${NC}"
     FAILED+=("NonProductionLicenseBanner not found")
 fi
+# ---------------------------------------------------------------------------
+# Rebrand: "Community Edition" -> "Custom"
+# ---------------------------------------------------------------------------
+echo -e "${YELLOW}Replacing 'Community Edition' with 'Custom'...${NC}"
+
+sed -i 's/Community Edition/Custom/g' "$LICENSE_FILE" "$LICENSE_STATE_FILE"
+
+EN_LOCALE_FILES=(
+    "packages/frontend/@n8n/i18n/src/locales/en.json"
+    "packages/frontend/editor-ui/src/plugins/i18n/locales/en.json"
+)
+
+LOCALE_PATCHED=false
+for locale_file in "${EN_LOCALE_FILES[@]}"; do
+    if [[ -f "$locale_file" ]]; then
+        sed -i 's/Community Edition/Custom/g' "$locale_file"
+        verify "$locale_file: Community Edition replaced with Custom" "$locale_file" 'Custom'
+        verify_absent "$locale_file: no Community Edition remains" "$locale_file" 'Community Edition'
+        LOCALE_PATCHED=true
+    fi
+done
+
+if [[ "$LOCALE_PATCHED" == "false" ]]; then
+    echo -e "${RED}  ✗ en.json locale file not found at known paths${NC}"
+    FAILED+=("en.json locale file not found")
+fi
 
 # ---------------------------------------------------------------------------
 # Dockerfile
